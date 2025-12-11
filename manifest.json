@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Prism – AI Prompt & Code Learning Tracker",
+  "description": "Tracks LLM prompts, AI-generated code, pasted code, errors, and student learning signals to produce real-time competency analytics.",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApVgmIzR5YpmNeuYTDUPLdsUG+vBBSfoPYQ/6wKZf9Efxdn+lWVjbRrwxX4PtAgkYu+CaTgPgHaIfbbR1bwUs2Jl4TjFRP0kBj97mSp1rjP0hjqz9D9ZUW4yhvgDTenXdF3y831PqQh3C43gEViKPMN3sj2VnEJn2m3y2kL0xVeAXNlUUababNESGVbibaYGtOEQ8rXNWaFXH4ZGMgIlVFXo7qcHTGJOCi32Iib9fe5Focxk5NShGaTsYovtM+1hJQnAznuz+ib6dBj6vof/ZqBPZvHvX+7T4zVChJ0d3o6BYI8Xj7zASkGTQ1m/kbOs0Hhsc9gds5V8O9G2yFvAcXQIDAQAB",
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chat.openai.com/*",
+        "*://*.claude.ai/*",
+        "*://*.gemini.google.com/*",
+        "*://*.perplexity.ai/*",
+        "*://*.huggingface.co/*",
+        "*://*.cursor.sh/*",
+        "*://*.github.dev/*",
+        "*://*.stackblitz.com/*",
+        "*://*.replit.com/*",
+        "*://*.codepen.io/*",
+        "*://*.jsfiddle.net/*"
+      ],
+      "js": ["contentScript.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  
+  "action": {
+    "default_title": "Prism Dashboard",
+    "default_popup": "popup.html"
+    
+  },
+  
+  
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab",
+    "identity"
+  ],
+  
+  "host_permissions": [
+    "<all_urls>",
+    "https://*.cloudfunctions.net/*",
+    "https://*.firebaseapp.com/*",
+    "https://*.googleapis.com/*",
+    "https://identitytoolkit.googleapis.com/*",
+    "https://firestore.googleapis.com/*"
+  ],
+  
+  "oauth2": {
+    "client_id": "839176093770-g2hqtlnisdbqhc2o77ei6jk64m7qevil.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ]
+  },
+  
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

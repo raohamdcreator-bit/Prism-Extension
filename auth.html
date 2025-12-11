@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Prism - Authentication</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 450px;
+        height: 600px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        background: white;
+        border-radius: 12px;
+        padding: 35px;
+        width: 400px;
+        max-height: 550px;
+        overflow-y: auto;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .logo {
+        text-align: center;
+        font-size: 48px;
+        margin-bottom: 10px;
+        color: #667eea;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 24px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        font-size: 13px;
+        margin-bottom: 25px;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #555;
+        margin-bottom: 6px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s;
+        font-family: inherit;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .password-strength {
+        margin-top: 6px;
+        font-size: 11px;
+        display: none;
+      }
+
+      .password-strength.weak {
+        color: #ef4444;
+      }
+      .password-strength.medium {
+        color: #f59e0b;
+      }
+      .password-strength.strong {
+        color: #10b981;
+      }
+
+      .checkbox-group {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: auto;
+        margin-right: 8px;
+        margin-top: 2px;
+      }
+
+      .checkbox-group label {
+        font-size: 12px;
+        font-weight: 400;
+        margin-bottom: 0;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .error {
+        background: #fee;
+        color: #c33;
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 15px;
+        display: none;
+        border-left: 3px solid #c33;
+      }
+
+      .success {
+        background: #efe;
+        color: #2a7;
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 15px;
+        display: none;
+        border-left: 3px solid #2a7;
+      }
+
+      .toggle-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 13px;
+        color: #666;
+      }
+
+      .toggle-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 4px;
+        cursor: pointer;
+      }
+
+      .toggle-link a:hover {
+        text-decoration: underline;
+      }
+
+      .forgot-password {
+        text-align: right;
+        margin-top: 8px;
+        margin-bottom: 15px;
+      }
+
+      .forgot-password a {
+        font-size: 12px;
+        color: #667eea;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .forgot-password a:hover {
+        text-decoration: underline;
+      }
+
+      .role-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .role-option {
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .role-option:hover {
+        border-color: #667eea;
+        background: #f8f9ff;
+      }
+
+      .role-option.selected {
+        border-color: #667eea;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+      }
+
+      .role-option input[type="radio"] {
+        display: none;
+      }
+
+      .role-icon {
+        font-size: 32px;
+        margin-bottom: 5px;
+        color: #667eea;
+      }
+
+      .role-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 3px;
+      }
+
+      .role-desc {
+        font-size: 11px;
+        color: #666;
+      }
+
+      .helper-text {
+        font-size: 11px;
+        color: #888;
+        margin-top: 4px;
+      }
+
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .loading-overlay.active {
+        display: flex;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .back-btn {
+        background: transparent;
+        color: #667eea;
+        border: 1px solid #667eea;
+        padding: 10px;
+        margin-bottom: 15px;
+        font-size: 13px;
+      }
+
+      .back-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: none;
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loading-overlay" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+      <div class="logo">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <h1 id="form-title">Welcome to Prism</h1>
+      <p class="subtitle" id="form-subtitle">
+        Sign in to sync your learning analytics
+      </p>
+
+      <div class="error" id="error-message"></div>
+      <div class="success" id="success-message"></div>
+
+      <!-- MAIN FORM -->
+      <form id="auth-form" style="display: block">
+        <!-- Name Field (Sign Up Only) -->
+        <div class="form-group" id="name-group" style="display: none">
+          <label for="name"><i class="fas fa-user"></i> Full Name *</label>
+          <input
+            type="text"
+            id="name"
+            placeholder="John Doe"
+            autocomplete="name"
+          />
+          <div class="helper-text">
+            This will be visible to your instructors
+          </div>
+        </div>
+
+        <!-- Role Selection (Sign Up Only) -->
+        <div class="form-group" id="role-group" style="display: none">
+          <label>I am a *</label>
+          <div class="role-selector">
+            <label class="role-option selected" id="student-role-option">
+              <input
+                type="radio"
+                name="role"
+                value="student"
+                checked
+                id="role-student"
+              />
+              <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+              <div class="role-title">Student</div>
+              <div class="role-desc">Track my learning</div>
+            </label>
+
+            <label class="role-option" id="instructor-role-option">
+              <input
+                type="radio"
+                name="role"
+                value="instructor"
+                id="role-instructor"
+              />
+              <div class="role-icon">
+                <i class="fas fa-chalkboard-teacher"></i>
+              </div>
+              <div class="role-title">Instructor</div>
+              <div class="role-desc">Monitor my class</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email"
+            ><i class="fas fa-envelope"></i> Email Address *</label
+          >
+          <input
+            type="email"
+            id="email"
+            placeholder="you@university.edu"
+            required
+            autocomplete="email"
+          />
+          <div class="helper-text" id="email-helper">
+            Use your university email address
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password"><i class="fas fa-lock"></i> Password *</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="••••••••"
+            required
+            autocomplete="new-password"
+          />
+          <div class="password-strength" id="password-strength"></div>
+          <div class="helper-text" id="password-helper">
+            Must be at least 8 characters
+          </div>
+        </div>
+
+        <!-- Forgot Password Link (Sign In Only) -->
+        <div
+          class="forgot-password"
+          id="forgot-password-link"
+          style="display: none"
+        >
+          <a href="#" id="forgot-password-btn">Forgot Password?</a>
+        </div>
+
+        <!-- Confirm Password (Sign Up Only) -->
+        <div
+          class="form-group"
+          id="confirm-password-group"
+          style="display: none"
+        >
+          <label for="confirm-password"
+            ><i class="fas fa-lock"></i> Confirm Password *</label
+          >
+          <input
+            type="password"
+            id="confirm-password"
+            placeholder="••••••••"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <!-- Terms Checkbox (Sign Up Only) -->
+        <div class="checkbox-group" id="terms-group" style="display: none">
+          <input type="checkbox" id="terms" />
+          <label for="terms">
+            I agree to Prism's
+            <a href="#" target="_blank">Terms of Service</a> and
+            <a href="#" target="_blank">Privacy Policy</a>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submit-btn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgot-password-form" style="display: none">
+        <button type="button" class="back-btn" id="back-to-signin">
+          <i class="fas fa-arrow-left"></i> Back to Sign In
+        </button>
+
+        <div class="form-group">
+          <label for="reset-email"
+            ><i class="fas fa-envelope"></i> Email Address *</label
+          >
+          <input
+            type="email"
+            id="reset-email"
+            placeholder="you@university.edu"
+            required
+          />
+          <div class="helper-text">
+            Enter your registered email to receive reset link
+          </div>
+        </div>
+
+        <button type="submit" id="reset-submit-btn">
+          <i class="fas fa-paper-plane"></i> Send Reset Link
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div
+        style="text-align: center; margin: 20px 0; position: relative"
+        id="divider"
+      >
+        <span
+          style="
+            background: white;
+            padding: 0 10px;
+            position: relative;
+            z-index: 1;
+            color: #888;
+            font-size: 12px;
+          "
+          >OR</span
+        >
+        <div
+          style="
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e4e8;
+            z-index: 0;
+          "
+        ></div>
+      </div>
+
+      <!-- Google Sign In Button -->
+      <button
+        type="button"
+        id="google-signin-btn"
+        style="
+          background: white;
+          color: #333;
+          border: 1px solid #ddd;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-bottom: 0;
+        "
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <path
+            fill="#4285F4"
+            d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"
+          />
+          <path
+            fill="#34A853"
+            d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707 0-.593.102-1.17.282-1.709V4.958H.957C.347 6.173 0 7.548 0 9c0 1.452.348 2.827.957 4.042l3.007-2.335z"
+          />
+          <path
+            fill="#EA4335"
+            d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
+          />
+        </svg>
+        <span id="google-btn-text">Continue with Google</span>
+      </button>
+
+      <!-- Toggle Link -->
+      <div class="toggle-link" id="toggle-link">
+        <span id="toggle-text">Don't have an account?</span>
+        <a href="#" id="toggle-mode">Sign Up</a>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+  </body>
+</html>
